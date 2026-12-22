@@ -333,7 +333,7 @@
       font-size: 0.95rem;
     }
 
-    /* Grilla de tarjetas (sin overflow: hidden para evitar recortes negros de PDFium en Chrome) */
+    /* Grilla de tarjetas */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
@@ -375,6 +375,7 @@
       text-decoration: none;
       font-weight: 600;
       flex-shrink: 0;
+      white-space: nowrap;
     }
     .open-link:hover {
       color: var(--amapola);
@@ -397,7 +398,7 @@
       accent-color: var(--petroleo);
     }
 
-    /* Visores (PC y vista previa opcional en móvil) */
+    /* Visor estático de partituras en imagen (una o varias páginas) */
     .viewer-box {
       position: relative;
       width: 100%;
@@ -405,90 +406,22 @@
       background: var(--papel-header);
       border-radius: 0 0 9px 9px;
     }
-    .pdf-placeholder {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--tinta-suave);
-      font-size: 0.85rem;
-      pointer-events: none;
-      z-index: 0;
-    }
-    .pdf-box.cargado .pdf-placeholder { display: none; }
-    .pdf-box iframe {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      height: 100%;
-      border: none;
-      border-radius: 0 0 9px 9px;
-      display: block;
-      background: transparent;
-    }
-    .pdf-box iframe:not([src]) {
-      opacity: 0;
-      pointer-events: none;
-    }
-    .pdf-box iframe[src] {
-      opacity: 1;
-    }
-    .pdf-box.cargado iframe {
-      background: #ffffff;
-    }
-
     .img-box {
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      background: #ffffff;
+      background: var(--papel-header);
       padding: 6px;
     }
     .img-box img {
       width: 100%;
       height: auto;
       display: block;
+      background: #ffffff;
+      border: 1px solid var(--borde-interno);
+      box-shadow: 0 1px 3px rgba(34, 33, 30, 0.08);
     }
-
-    /* Panel liviano de PDF exclusivo para celulares */
-    .pdf-mobile-panel {
-      display: none;
-      padding: 12px 10px;
-      background: var(--papel-header);
-      border-radius: 0 0 9px 9px;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .btn-pdf-open {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      padding: 10px 12px;
-      background: var(--petroleo);
-      color: #ffffff;
-      text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 600;
-      border-radius: 7px;
-      text-align: center;
-      transition: background-color 0.15s ease;
-    }
-    .btn-pdf-open:hover { background: var(--petroleo-oscuro); }
-    .btn-pdf-open:active { background: var(--amapola-oscuro); }
-    .btn-pdf-preview {
-      width: 100%;
-      padding: 7px 10px;
-      background: var(--papel-tarjeta);
-      color: var(--petroleo);
-      border: 1px solid var(--borde-suave);
-      border-radius: 7px;
-      font-size: 0.82rem;
-      font-weight: 500;
-      cursor: pointer;
-    }
-    .btn-pdf-preview:hover {
-      border-color: var(--petroleo);
+    .img-box img + img {
+      margin-top: 8px;
     }
 
     /* Pie de página: crédito pedagógico centrado (muy sutil) y crédito de la pintura a la derecha */
@@ -664,6 +597,9 @@
         flex: 1 0 100%;
         min-width: 0;
       }
+      .viewer-box {
+        height: 340px;
+      }
       .page-footer {
         display: flex;
         flex-direction: column;
@@ -680,13 +616,6 @@
         letter-spacing: 0.02em;
       }
     }
-
-    body.modo-movil .card.has-pdf .open-link { display: none; }
-    body.modo-movil .pdf-mobile-panel { display: flex; }
-    body.modo-movil .pdf-box { display: none; border-top: 1px solid var(--borde-interno); }
-    body.modo-movil .card.preview-abierta .pdf-mobile-panel { border-radius: 0; }
-    body.modo-movil .card.preview-abierta .pdf-box { display: block; }
-    body.modo-movil .viewer-box { height: 340px; }
   </style>
 </head>
 <body>
@@ -778,45 +707,45 @@
 
   <script>
     const entregas = [
-      { nombre: "Agustina Garciarena", media: "Agustina-Garciarena.mp4", partitura: "Agustina-Garciarena.pdf" },
+      { nombre: "Agustina Garciarena", media: "Agustina-Garciarena.mp4", partitura: "Agustina-Garciarena.pdf", vistas: ["img/agustina-garciarena_p01.jpg", "img/agustina-garciarena_p02.jpg"] },
       { nombre: "Alejandro Frieiro", media: "Alejandro-Frieiro.mp3", partitura: "Alejandro-Frieiro.jpeg" },
       { nombre: "Celeste Madroñal", media: "Celeste-Madroñal.mp3", partitura: null },
       { nombre: "Cristian García Zárate", media: "Cristian-García-Zárate.mp3", partitura: "Cristian-García-Zárate.jpeg" },
-      { nombre: "Daniel Ferreira", media: "Daniel-Ferreira.mp3", partitura: "Daniel-Ferreira.pdf" },
-      { nombre: "David Abanto", media: "David-Abanto.mp3", partitura: "David-Abanto.pdf" },
+      { nombre: "Daniel Ferreira", media: "Daniel-Ferreira.mp3", partitura: "Daniel-Ferreira.pdf", vistas: ["img/daniel-ferreira_p01.jpg", "img/daniel-ferreira_p02.jpg"] },
+      { nombre: "David Abanto", media: "David-Abanto.mp3", partitura: "David-Abanto.pdf", vistas: ["img/david-abanto_p01.jpg", "img/david-abanto_p02.jpg", "img/david-abanto_p03.jpg", "img/david-abanto_p04.jpg", "img/david-abanto_p05.jpg"] },
       { nombre: "David Yapur", media: "David-Yapur.mp3", partitura: "David-Yapur.jpeg" },
-      { nombre: "Edgard Bascuñan", media: "Edgard-Bascuñan.mp3", partitura: "Edgard-Bascuñan.pdf" },
-      { nombre: "Fermín Larcade", media: "Fermín-Larcade.mp3", partitura: "Fermín-Larcade.pdf" },
-      { nombre: "Florencia Espínola", media: "Florencia-Espínola.m4a", partitura: "Florencia-Espínola.pdf" },
-      { nombre: "Iñaki Segovia", media: "Iñaki-Segovia.mp4", partitura: "Iñaki-Segovia.pdf" },
+      { nombre: "Edgard Bascuñan", media: "Edgard-Bascuñan.mp3", partitura: "Edgard-Bascuñan.pdf", vistas: ["img/edgard-bascunan_p01.jpg", "img/edgard-bascunan_p02.jpg"] },
+      { nombre: "Fermín Larcade", media: "Fermín-Larcade.mp3", partitura: "Fermín-Larcade.pdf", vistas: ["img/fermin-larcade_p01.jpg"] },
+      { nombre: "Florencia Espínola", media: "Florencia-Espínola.m4a", partitura: "Florencia-Espínola.pdf", vistas: ["img/florencia-espinola_p01.jpg", "img/florencia-espinola_p02.jpg"] },
+      { nombre: "Iñaki Segovia", media: "Iñaki-Segovia.mp4", partitura: "Iñaki-Segovia.pdf", vistas: ["img/inaki-segovia_p01.jpg", "img/inaki-segovia_p02.jpg", "img/inaki-segovia_p03.jpg"] },
       { nombre: "Jeremías Couso", media: "Jeremías-Couso.m4a", partitura: "Jeremías-Couso.jpg" },
-      { nombre: "Jorge Leguizamón", media: "Jorge-Leguizamón.mp3", partitura: "Jorge-Leguizamón.pdf" },
+      { nombre: "Jorge Leguizamón", media: "Jorge-Leguizamón.mp3", partitura: "Jorge-Leguizamón.pdf", vistas: ["img/jorge-leguizamon_p01.jpg", "img/jorge-leguizamon_p02.jpg", "img/jorge-leguizamon_p03.jpg", "img/jorge-leguizamon_p04.jpg", "img/jorge-leguizamon_p05.jpg", "img/jorge-leguizamon_p06.jpg"] },
       { nombre: "Lara Cerviño", media: "Lara-Cerviño.mp3", partitura: null },
-      { nombre: "Laura Pastorino", media: "Laura-Pastorino.m4a", partitura: "Laura-Pastorino.pdf" },
+      { nombre: "Laura Pastorino", media: "Laura-Pastorino.m4a", partitura: "Laura-Pastorino.pdf", vistas: ["img/laura-pastorino_p01.jpg", "img/laura-pastorino_p02.jpg", "img/laura-pastorino_p03.jpg", "img/laura-pastorino_p04.jpg"] },
       { nombre: "Manuel Ferraudi", media: "Manuel-Ferraudi.mp3", partitura: "Manuel-Ferraudi.jpeg" },
-      { nombre: "María Espina", media: "María-Espina.mp3", partitura: "María-Espina.pdf" },
+      { nombre: "María Espina", media: "María-Espina.mp3", partitura: "María-Espina.pdf", vistas: ["img/maria-espina_p01.jpg", "img/maria-espina_p02.jpg", "img/maria-espina_p03.jpg"] },
       { nombre: "Martín Kelly", media: "Martín-Kelly.mp4", partitura: "Martín-Kelly.jpeg" },
-      { nombre: "Martín Palomo", media: "Martín-Palomo.mp3", partitura: "Martín-Palomo.pdf" },
-      { nombre: "Mateo Spinelli", media: "Mateo-Spinelli.mp3", partitura: "Mateo-Spinelli.pdf" },
-      { nombre: "Matías Céspedes", media: "Matías-Céspedes.mp3", partitura: "Matías-Céspedes.pdf" },
-      { nombre: "Matías Donati", media: "Matías-Donati.mp3", partitura: "Matías-Donati.pdf" },
-      { nombre: "Matías Miranda", media: "Matías-Miranda.m4a", partitura: "Matías-Miranda.pdf" },
+      { nombre: "Martín Palomo", media: "Martín-Palomo.mp3", partitura: "Martín-Palomo.pdf", vistas: ["img/martin-palomo_p01.jpg", "img/martin-palomo_p02.jpg"] },
+      { nombre: "Mateo Spinelli", media: "Mateo-Spinelli.mp3", partitura: "Mateo-Spinelli.pdf", vistas: ["img/mateo-spinelli_p01.jpg", "img/mateo-spinelli_p02.jpg"] },
+      { nombre: "Matías Céspedes", media: "Matías-Céspedes.mp3", partitura: "Matías-Céspedes.pdf", vistas: ["img/matias-cespedes_p01.jpg"] },
+      { nombre: "Matías Donati", media: "Matías-Donati.mp3", partitura: "Matías-Donati.pdf", vistas: ["img/matias-donati_p01.jpg", "img/matias-donati_p02.jpg"] },
+      { nombre: "Matías Miranda", media: "Matías-Miranda.m4a", partitura: "Matías-Miranda.pdf", vistas: ["img/matias-miranda_p01.jpg"] },
       { nombre: "Milagros Silva", media: "Milagros-Silva.mp3", partitura: null },
-      { nombre: "Milagros Vallejos", media: "Milagros-Vallejos.mp3", partitura: "Milagros-Vallejos.pdf" },
-      { nombre: "Natalia Prieto Cepeda", media: "Natalia-Prieto-Cepeda.mp3", partitura: "Natalia-Prieto-Cepeda.pdf" },
-      { nombre: "Nazareno Riffo", media: "Nazareno-Riffo.mp3", partitura: "Nazareno-Riffo.pdf" },
+      { nombre: "Milagros Vallejos", media: "Milagros-Vallejos.mp3", partitura: "Milagros-Vallejos.pdf", vistas: ["img/milagros-vallejos_p01.jpg"] },
+      { nombre: "Natalia Prieto Cepeda", media: "Natalia-Prieto-Cepeda.mp3", partitura: "Natalia-Prieto-Cepeda.pdf", vistas: ["img/natalia-prieto-cepeda_p01.jpg"] },
+      { nombre: "Nazareno Riffo", media: "Nazareno-Riffo.mp3", partitura: "Nazareno-Riffo.pdf", vistas: ["img/nazareno-riffo_p01.jpg"] },
       { nombre: "Nehuén Ríos", media: "Nehuén-Ríos.mp3", partitura: null },
       { nombre: "Nicole Reibel", media: "Nicole-Reibel.mp4", partitura: "Nicole-Reibel.jpg" },
-      { nombre: "Oskar Cuadra Castillo", media: "Oskar-Cuadra-Castillo.mp3", partitura: "Oskar-Cuadra-Castillo.pdf" },
-      { nombre: "Pablo Suárez", media: "Pablo-Suárez.m4a", partitura: "Pablo-Suárez.pdf" },
-      { nombre: "Paula Fernández", media: "Paula-Fernández.m4a", partitura: "Paula-Fernández.pdf" },
-      { nombre: "Sandra Der Bedrosian", media: "Sandra-Der-Bedrosian.m4a", partitura: "Sandra-Der-Bedrosian.pdf" },
+      { nombre: "Oskar Cuadra Castillo", media: "Oskar-Cuadra-Castillo.mp3", partitura: "Oskar-Cuadra-Castillo.pdf", vistas: ["img/oskar-cuadra-castillo_p01.jpg", "img/oskar-cuadra-castillo_p02.jpg", "img/oskar-cuadra-castillo_p03.jpg", "img/oskar-cuadra-castillo_p04.jpg"] },
+      { nombre: "Pablo Suárez", media: "Pablo-Suárez.m4a", partitura: "Pablo-Suárez.pdf", vistas: ["img/pablo-suarez_p01.jpg", "img/pablo-suarez_p02.jpg"] },
+      { nombre: "Paula Fernández", media: "Paula-Fernández.m4a", partitura: "Paula-Fernández.pdf", vistas: ["img/paula-fernandez_p01.jpg", "img/paula-fernandez_p02.jpg"] },
+      { nombre: "Sandra Der Bedrosian", media: "Sandra-Der-Bedrosian.m4a", partitura: "Sandra-Der-Bedrosian.pdf", vistas: ["img/sandra-der-bedrosian_p01.jpg", "img/sandra-der-bedrosian_p02.jpg"] },
       { nombre: "Santiago Fernando Gozalvez", media: "Santiago-Fernando-Gozalvez.mp3", partitura: "Santiago-Fernando-Gozalvez.jpg" },
-      { nombre: "Theo Szadurski", media: "Theo-Szadurski.mp3", partitura: "Theo-Szadurski.pdf" },
+      { nombre: "Theo Szadurski", media: "Theo-Szadurski.mp3", partitura: "Theo-Szadurski.pdf", vistas: ["img/theo-szadurski_p01.jpg", "img/theo-szadurski_p02.jpg"] },
       { nombre: "Tobías Fabry", media: "Tobías-Fabry.m4a", partitura: null },
       { nombre: "Valentina Kantor", media: "Valentina-Kantor.mp3", partitura: null },
-      { nombre: "Vanina Balbuena", media: "Vanina-Balbuena.m4a", partitura: "Vanina-Balbuena.pdf" },
-      { nombre: "Vera Minoti", media: "Vera-Minoti.m4a", partitura: "Vera-Minoti.pdf" }
+      { nombre: "Vanina Balbuena", media: "Vanina-Balbuena.m4a", partitura: "Vanina-Balbuena.pdf", vistas: ["img/vanina-balbuena_p01.jpg", "img/vanina-balbuena_p02.jpg", "img/vanina-balbuena_p03.jpg"] },
+      { nombre: "Vera Minoti", media: "Vera-Minoti.m4a", partitura: "Vera-Minoti.pdf", vistas: ["img/vera-minoti_p01.jpg", "img/vera-minoti_p02.jpg", "img/vera-minoti_p03.jpg", "img/vera-minoti_p04.jpg"] }
     ];
 
     /* Archivo de la pintura completa en alta calidad para el visor lightbox */
@@ -830,28 +759,16 @@
     const normalizar = (txt) =>
       txt.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
-    const mqMovil = window.matchMedia("(max-width: 767px), (hover: none) and (pointer: coarse)");
-    const esModoMovil = () => mqMovil.matches;
-
-    function cargarIframe(frame) {
-      if (frame.getAttribute("src") || !frame.dataset.src) return;
-      frame.src = frame.dataset.src;
-    }
-
-    function descargarIframe(frame) {
-      if (!frame.getAttribute("src")) return;
-      frame.removeAttribute("src");
-      frame.parentElement.classList.remove("cargado");
-    }
-
     // Construcción de tarjetas
     const cards = [];
     entregas.forEach((item) => {
       const card = document.createElement("article");
       const tienePartitura = Boolean(item.partitura);
-      const esPdf = tienePartitura && item.partitura.toLowerCase().endsWith(".pdf");
+      const vistas = Array.isArray(item.vistas) && item.vistas.length
+        ? item.vistas
+        : (tienePartitura ? [item.partitura] : []);
 
-      card.className = "card" + (esPdf ? " has-pdf" : "");
+      card.className = "card";
       card.dataset.nombreNorm = normalizar(item.nombre);
 
       const mediaUrl = encodeURI(item.media);
@@ -862,21 +779,18 @@
         : "";
 
       let viewerHtml = "";
-      if (esPdf) {
-        viewerHtml = `
-          <div class="pdf-mobile-panel">
-            <a class="btn-pdf-open" href="${partituraUrl}" target="_blank" rel="noopener noreferrer">Abrir partitura PDF &#8599;</a>
-            <button class="btn-pdf-preview" type="button">Vista previa aquí</button>
-          </div>
-          <div class="viewer-box pdf-box">
-            <div class="pdf-placeholder">Cargando partitura…</div>
-            <iframe data-src="${partituraUrl}#toolbar=0&navpanes=0" title="Partitura de ${item.nombre}"></iframe>
-          </div>
-        `;
-      } else if (tienePartitura) {
+      if (vistas.length) {
+        const total = vistas.length;
+        const imgsHtml = vistas.map((src, i) => {
+          const alt = total > 1
+            ? `Partitura de ${item.nombre} (página ${i + 1} de ${total})`
+            : `Partitura de ${item.nombre}`;
+          return `<img src="${encodeURI(src)}" alt="${alt}" loading="lazy" decoding="async">`;
+        }).join("");
+
         viewerHtml = `
           <div class="viewer-box img-box">
-            <img src="${partituraUrl}" alt="Partitura de ${item.nombre}" loading="lazy" decoding="async">
+            ${imgsHtml}
           </div>
         `;
       }
@@ -892,108 +806,9 @@
         ${viewerHtml}
       `;
 
-      if (esPdf) {
-        const btnPrev = card.querySelector(".btn-pdf-preview");
-        const frame = card.querySelector("iframe");
-
-        frame.addEventListener("load", () => {
-          if (frame.getAttribute("src")) {
-            frame.parentElement.classList.add("cargado");
-          }
-        });
-
-        btnPrev.addEventListener("click", () => {
-          const abierta = card.classList.toggle("preview-abierta");
-          if (abierta) {
-            btnPrev.textContent = "Cerrar vista previa";
-            cargarIframe(frame);
-          } else {
-            btnPrev.textContent = "Vista previa aquí";
-            descargarIframe(frame);
-          }
-        });
-      }
-
       mural.appendChild(card);
       cards.push(card);
     });
-
-    // Carga diferida (250 px, retardo 140 ms) y descarga de PDFs muy lejanos (> 1200 px) en escritorio
-    const timers = new WeakMap();
-
-    const observerCargar = new IntersectionObserver((entries) => {
-      if (esModoMovil()) return;
-      entries.forEach((entry) => {
-        const box = entry.target;
-        const frame = box.querySelector("iframe[data-src]");
-        if (!frame) return;
-        if (entry.isIntersecting) {
-          if (frame.getAttribute("src") || timers.has(box)) return;
-          const id = setTimeout(() => {
-            timers.delete(box);
-            const card = box.closest(".card");
-            if (!esModoMovil() && card && !card.hidden) {
-              cargarIframe(frame);
-            }
-          }, 140);
-          timers.set(box, id);
-        } else if (timers.has(box)) {
-          clearTimeout(timers.get(box));
-          timers.delete(box);
-        }
-      });
-    }, { rootMargin: "250px 0px" });
-
-    const observerDescargar = new IntersectionObserver((entries) => {
-      if (esModoMovil()) return;
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) return;
-        const box = entry.target;
-        const frame = box.querySelector("iframe[data-src]");
-        if (!frame) return;
-        if (timers.has(box)) {
-          clearTimeout(timers.get(box));
-          timers.delete(box);
-        }
-        descargarIframe(frame);
-      });
-    }, { rootMargin: "1200px 0px" });
-
-    // Alternancia automática PC <-> Celular
-    function aplicarModo() {
-      const movil = esModoMovil();
-      document.body.classList.toggle("modo-movil", movil);
-
-      document.querySelectorAll(".pdf-box").forEach((box) => {
-        const frame = box.querySelector("iframe[data-src]");
-        const card = box.closest(".card");
-        if (!frame || !card) return;
-        if (movil) {
-          if (timers.has(box)) {
-            clearTimeout(timers.get(box));
-            timers.delete(box);
-          }
-          observerCargar.unobserve(box);
-          observerDescargar.unobserve(box);
-          if (!card.classList.contains("preview-abierta")) {
-            descargarIframe(frame);
-          }
-        } else {
-          card.classList.remove("preview-abierta");
-          const btnPrev = card.querySelector(".btn-pdf-preview");
-          if (btnPrev) btnPrev.textContent = "Vista previa aquí";
-          observerCargar.observe(box);
-          observerDescargar.observe(box);
-        }
-      });
-    }
-
-    aplicarModo();
-    if (mqMovil.addEventListener) {
-      mqMovil.addEventListener("change", aplicarModo);
-    } else if (mqMovil.addListener) {
-      mqMovil.addListener(aplicarModo);
-    }
 
     // Buscador en vivo sin distinción de tildes ni ñ
     function filtrar() {
