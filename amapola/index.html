@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Entrenamiento Auditivo II · Arreglos: Amapola</title>
+  <style>
+    :root {
+      --papel-fondo: #f6f2ea;                   /* Papel crema de la pintura */
+      --papel-tarjeta: #fffefb;                 /* Blanco cálido opaco para leer partituras */
+      --papel-barra: rgba(255, 253, 249, 0.92); /* Barra superior nítida sobre el fondo */
+      --papel-header: #f7f1e7;                  /* Tinte suave en encabezados de tarjeta */
+      --borde-suave: #ddd3c3;                   /* Línea pergamino */
+      --borde-interno: #e8e0d3;                 /* Separador interior */
+      --tinta: #22211e;                         /* Negro pincel de los tallos */
+      --tinta-suave: #5e5951;                   /* Gris seco de la tinta */
+      --amapola: #b83224;                       /* Rojo bermellón de las flores */
+      --amapola-oscuro: #96261a;                /* Rojo lacre de los sellos */
+      --petroleo: #0d5259;                      /* Verde petróleo de los pistilos */
+      --petroleo-oscuro: #083c42;               /* Petróleo profundo para hover/activo */
+
+      /* Ajustes del fondo pictórico */
+      --fondo-opacidad: 0.34;                   /* Escritorio: 0.18 (sutil) a 0.60 (intenso) */
+      --fondo-opacidad-movil: 0.30;             /* Celular: ajustar a gusto */
+      --fondo-zoom-pc: 78%;                     /* Tamaño del fondo en escritorio */
+      --fondo-pos-x-pc: 97%;                    /* Posición horizontal (<100%: mayor = más a la derecha, menor = más a la izquierda) */
+      --fondo-pos-y-pc: top;                    /* Arranca desde el borde superior de la pintura */
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--papel-fondo);
+      color: var(--tinta);
+      padding: 14px 16px 28px;
+      min-height: 100vh;
+    }
+
+    /* Fondo pictórico fijo y estable (móvil + escritorio) */
+    .bg-art {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;   /* Respaldo para navegadores antiguos */
+      height: 100lvh;  /* Evita saltos al ocultarse la barra de direcciones en celular */
+      z-index: -1;
+      pointer-events: none;
+      transform: translateZ(0);
+      background-color: var(--papel-fondo);
+    }
+    .bg-art::before,
+    .bg-art::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    /* Versión móvil: la pintura ocupa el ancho arriba y se funde en crema */
+    .bg-art::before {
+      background-image: url("Flores.jpeg");
+      background-position: center top;
+      background-size: 100% auto;
+      background-repeat: no-repeat;
+      opacity: var(--fondo-opacidad-movil);
+    }
+    /* Fundido crema independiente (no pierde fuerza por la opacidad de la pintura) */
+    .bg-art::after {
+      background: linear-gradient(
+        to bottom,
+        rgba(246, 242, 234, 0) 0,
+        rgba(246, 242, 234, 0) 58vw,
+        var(--papel-fondo) 96vw,
+        var(--papel-fondo) 100%
+      );
+    }
+    /* Versión escritorio */
+    @media (min-width: 768px) {
+      .bg-art::before {
+        background-image: url("Flores.jpeg");
+        background-position: var(--fondo-pos-x-pc) var(--fondo-pos-y-pc);
+        background-size: var(--fondo-zoom-pc) auto;
+        opacity: var(--fondo-opacidad);
+      }
+      .bg-art::after {
+        display: none;
+      }
+    }
+
+    /* Barra superior en escritorio: Buscador | Título en dos niveles (centrado real) | Ícono Campus EMPA */
+    .toolbar {
+      max-width: 1280px;
+      margin: 0 auto 14px;
+      padding: 9px 14px;
+      background: var(--papel-barra);
+      border: 1px solid var(--borde-suave);
+      border-bottom: 2px solid var(--petroleo);
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(34, 33, 30, 0.06);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      grid-template-rows: auto auto;
+      grid-template-areas:
+        "search kicker logo"
+        "search title  logo";
+      align-items: center;
+      gap: 2px 16px;
+    }
+    .search-wrap {
+      grid-area: search;
+      position: relative;
+      justify-self: start;
+      width: 100%;
+      max-width: 280px;
+      min-width: 140px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--petroleo);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 36px 0 34px;
+      border: 1px solid var(--borde-suave);
+      border-radius: 8px;
+      background: var(--papel-tarjeta);
+      color: var(--tinta);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .search-input::placeholder { color: var(--tinta-suave); }
+    .search-input:focus {
+      border-color: var(--petroleo);
+      box-shadow: 0 0 0 2px rgba(13, 82, 89, 0.18);
+    }
+    .search-input::-webkit-search-cancel-button { display: none; }
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--tinta-suave);
+      font-size: 1.15rem;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .search-clear:hover {
+      background: var(--borde-interno);
+      color: var(--amapola-oscuro);
+    }
+    .search-clear.visible { display: flex; }
+
+    /* Nivel superior: materia y docente en una sola línea siempre */
+    .title-kicker {
+      grid-area: kicker;
+      justify-self: center;
+      align-self: end;
+      text-align: center;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: clamp(0.56rem, 0.9vw, 0.67rem);
+      font-weight: 600;
+      letter-spacing: clamp(0.05em, 0.1vw, 0.11em);
+      text-transform: uppercase;
+      color: var(--petroleo);
+      opacity: 0.86;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    /* Nivel principal: obra y compositor */
+    .page-title {
+      grid-area: title;
+      justify-self: center;
+      align-self: start;
+      font-family: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      font-size: 1.34rem;
+      font-weight: 700;
+      letter-spacing: 0.012em;
+      color: var(--amapola-oscuro);
+      line-height: 1.18;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0 7px;
+    }
+    .title-main {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .amapola-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 0 3px 1px;
+      margin: 0 -2px 0 0;
+      border-radius: 5px;
+      font: inherit;
+      color: var(--amapola-oscuro);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-bottom: 1px dashed rgba(13, 82, 89, 0.35);
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .amapola-btn:hover,
+    .amapola-btn:focus-visible {
+      background: rgba(13, 82, 89, 0.08);
+      border-bottom-style: solid;
+      border-bottom-color: var(--petroleo);
+      outline: none;
+    }
+    .amapola-btn.is-playing {
+      color: var(--petroleo-oscuro);
+      background: rgba(13, 82, 89, 0.1);
+      border-bottom-style: solid;
+      border-bottom-color: var(--petroleo);
+    }
+    .amapola-icon {
+      width: 12px;
+      height: 12px;
+      color: var(--petroleo);
+      flex-shrink: 0;
+      transform: translateY(-0.5px);
+    }
+    .amapola-btn .icon-pause { display: none; }
+    .amapola-btn.is-playing .icon-play { display: none; }
+    .amapola-btn.is-playing .icon-pause { display: inline-block; }
+
+    .title-composer {
+      font-family: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 0.78rem;
+      color: var(--tinta-suave);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .campus-icon {
+      grid-area: logo;
+      justify-self: end;
+      height: 40px;
+      width: auto;
+      max-width: 150px;
+      object-fit: contain;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    /* Barra desplegable de audio de referencia (Amapola — Juan Luis Guerra) */
+    .ref-player-wrap {
+      max-width: 1280px;
+      margin: -4px auto 16px;
+      padding: 8px 12px;
+      background: var(--papel-barra);
+      border: 1px solid var(--borde-suave);
+      border-left: 3px solid var(--amapola);
+      border-radius: 9px;
+      box-shadow: 0 2px 8px rgba(34, 33, 30, 0.06);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .ref-player-wrap[hidden] { display: none; }
+    .ref-player-label {
+      font-family: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      font-size: 0.84rem;
+      color: var(--tinta);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .ref-player-label strong { color: var(--amapola-oscuro); }
+    .ref-player-label span {
+      font-style: italic;
+      color: var(--tinta-suave);
+      font-size: 0.78rem;
+    }
+    .ref-player-wrap audio {
+      flex: 1;
+      min-width: 180px;
+      height: 34px;
+    }
+    .ref-close {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--tinta-suave);
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .ref-close:hover {
+      background: var(--borde-interno);
+      color: var(--amapola-oscuro);
+    }
+
+    .empty-msg {
+      max-width: 420px;
+      margin: 28px auto;
+      padding: 14px 18px;
+      background: var(--papel-barra);
+      border: 1px solid var(--borde-suave);
+      border-radius: 10px;
+      text-align: center;
+      color: var(--tinta-suave);
+      font-size: 0.95rem;
+    }
+
+    /* Grilla de tarjetas (sin overflow: hidden para evitar recortes negros de PDFium en Chrome) */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+      gap: 18px;
+      max-width: 1280px;
+      margin: 0 auto;
+      align-items: start;
+    }
+    .card {
+      background: var(--papel-tarjeta);
+      border: 1px solid var(--borde-suave);
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(34, 33, 30, 0.08);
+      display: flex;
+      flex-direction: column;
+    }
+    .card[hidden] { display: none; }
+    .card-header {
+      padding: 10px 12px;
+      background: var(--papel-header);
+      border-bottom: 1px solid var(--borde-interno);
+      border-radius: 9px 9px 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--tinta);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .open-link {
+      font-size: 0.78rem;
+      color: var(--petroleo);
+      text-decoration: none;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .open-link:hover {
+      color: var(--amapola);
+      text-decoration: underline;
+    }
+    .media-box {
+      padding: 8px 10px;
+      background: var(--papel-tarjeta);
+      border-bottom: 1px solid var(--borde-interno);
+    }
+    .media-box.solo {
+      border-bottom: none;
+      padding: 12px 10px;
+      border-radius: 0 0 9px 9px;
+    }
+    audio {
+      width: 100%;
+      height: 36px;
+      display: block;
+      accent-color: var(--petroleo);
+    }
+
+    /* Visores (PC y vista previa opcional en móvil) */
+    .viewer-box {
+      position: relative;
+      width: 100%;
+      height: 380px;
+      background: var(--papel-header);
+      border-radius: 0 0 9px 9px;
+    }
+    .pdf-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--tinta-suave);
+      font-size: 0.85rem;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .pdf-box.cargado .pdf-placeholder { display: none; }
+    .pdf-box iframe {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 0 0 9px 9px;
+      display: block;
+      background: transparent;
+    }
+    .pdf-box iframe:not([src]) {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .pdf-box iframe[src] {
+      opacity: 1;
+    }
+    .pdf-box.cargado iframe {
+      background: #ffffff;
+    }
+
+    .img-box {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #ffffff;
+      padding: 6px;
+    }
+    .img-box img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Panel liviano de PDF exclusivo para celulares */
+    .pdf-mobile-panel {
+      display: none;
+      padding: 12px 10px;
+      background: var(--papel-header);
+      border-radius: 0 0 9px 9px;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .btn-pdf-open {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--petroleo);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 7px;
+      text-align: center;
+      transition: background-color 0.15s ease;
+    }
+    .btn-pdf-open:hover { background: var(--petroleo-oscuro); }
+    .btn-pdf-open:active { background: var(--amapola-oscuro); }
+    .btn-pdf-preview {
+      width: 100%;
+      padding: 7px 10px;
+      background: var(--papel-tarjeta);
+      color: var(--petroleo);
+      border: 1px solid var(--borde-suave);
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-pdf-preview:hover {
+      border-color: var(--petroleo);
+    }
+
+    /* Pie de página: crédito pedagógico centrado (muy sutil) y crédito de la pintura a la derecha */
+    .page-footer {
+      max-width: 1280px;
+      margin: 26px auto 0;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px 12px;
+    }
+    .site-credit {
+      grid-column: 2;
+      justify-self: center;
+      text-align: center;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.62rem;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      color: var(--tinta-suave);
+      opacity: 0.54;
+      white-space: nowrap;
+      text-shadow: 0 0 6px rgba(246, 242, 234, 0.95);
+    }
+    .site-credit-sep {
+      margin: 0 4px;
+      opacity: 0.65;
+    }
+    .art-credit {
+      grid-column: 3;
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(246, 242, 234, 0.78);
+      font-family: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      font-style: italic;
+      font-size: 0.78rem;
+      letter-spacing: 0.02em;
+      color: var(--petroleo);
+    }
+    .art-credit-link {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 0;
+      font: inherit;
+      color: var(--petroleo);
+      opacity: 0.78;
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: rgba(13, 82, 89, 0.28);
+      text-underline-offset: 3px;
+      transition: opacity 0.2s ease, color 0.2s ease, text-decoration-color 0.2s ease;
+    }
+    .art-credit-link:hover,
+    .art-credit-link:focus-visible {
+      opacity: 1;
+      color: var(--petroleo-oscuro);
+      text-decoration-color: rgba(13, 82, 89, 0.7);
+      outline: none;
+    }
+    .art-credit-sep {
+      opacity: 0.5;
+      font-style: normal;
+      user-select: none;
+    }
+
+    /* Visor lightbox para la pintura completa */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(34, 33, 30, 0.86);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .lightbox[hidden] { display: none; }
+    .lightbox-img {
+      max-width: min(92vw, 900px);
+      max-height: 82vh;
+      width: auto;
+      height: auto;
+      border-radius: 6px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+      background: var(--papel-fondo);
+      display: block;
+    }
+    .lightbox-caption {
+      font-family: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      font-style: italic;
+      font-size: 0.85rem;
+      color: rgba(246, 242, 234, 0.88);
+      letter-spacing: 0.02em;
+    }
+    .lightbox-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border: 1px solid rgba(246, 242, 234, 0.28);
+      border-radius: 50%;
+      background: rgba(34, 33, 30, 0.65);
+      color: #f6f2ea;
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease;
+    }
+    .lightbox-close:hover {
+      background: rgba(150, 38, 26, 0.85);
+    }
+
+    /* Reglas adaptativas para pantallas angostas / celulares */
+    @media (max-width: 767px) {
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 10px;
+        padding: 10px 12px;
+      }
+      /* En celular ocupa todo el ancho superior y oculta "Alejandro" para quedar siempre en una sola línea */
+      .title-kicker {
+        order: 1;
+        flex: 1 0 100%;
+        text-align: left;
+        font-size: clamp(0.49rem, 2.5vw, 0.64rem);
+        letter-spacing: 0.045em;
+        white-space: nowrap;
+        margin-bottom: 1px;
+      }
+      .kicker-first { display: none; }
+      .page-title {
+        order: 2;
+        flex: 1;
+        min-width: 0;
+        font-size: 1.12rem;
+        justify-content: flex-start;
+      }
+      .title-composer { font-size: 0.74rem; }
+      .campus-icon {
+        order: 3;
+        height: 32px;
+        margin-left: auto;
+      }
+      .search-wrap {
+        order: 4;
+        flex: 1 0 100%;
+        max-width: none;
+        min-width: 0;
+        margin-top: 6px;
+      }
+      .ref-player-wrap {
+        flex-wrap: wrap;
+        gap: 6px 10px;
+      }
+      .ref-player-label {
+        flex: 1;
+      }
+      .ref-player-wrap audio {
+        order: 3;
+        flex: 1 0 100%;
+        min-width: 0;
+      }
+      .page-footer {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+      .art-credit {
+        order: 1;
+        align-self: flex-end;
+      }
+      .site-credit {
+        order: 2;
+        font-size: 0.59rem;
+        letter-spacing: 0.02em;
+      }
+    }
+
+    body.modo-movil .card.has-pdf .open-link { display: none; }
+    body.modo-movil .pdf-mobile-panel { display: flex; }
+    body.modo-movil .pdf-box { display: none; border-top: 1px solid var(--borde-interno); }
+    body.modo-movil .card.preview-abierta .pdf-mobile-panel { border-radius: 0; }
+    body.modo-movil .card.preview-abierta .pdf-box { display: block; }
+    body.modo-movil .viewer-box { height: 340px; }
+  </style>
+</head>
+<body>
+
+  <div class="bg-art" aria-hidden="true"></div>
+
+  <header class="toolbar">
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input
+        id="buscador"
+        class="search-input"
+        type="search"
+        placeholder="Buscar estudiante…"
+        autocomplete="off"
+        enterkeyhint="search"
+        aria-label="Buscar estudiante"
+      >
+      <button id="limpiar-busqueda" class="search-clear" type="button" aria-label="Limpiar búsqueda">&times;</button>
+    </div>
+
+    <div class="title-kicker">Entrenamiento Auditivo II &middot; Prof. <span class="kicker-first">Alejandro </span>Alustiza</div>
+
+    <h1 class="page-title">
+      <span class="title-main">
+        <span>Arreglos:</span>
+        <button
+          id="btn-amapola"
+          class="amapola-btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="ref-player-wrap"
+          title="Escuchar versión de referencia: Amapola (Juan Luis Guerra)"
+        >Amapola<svg class="amapola-icon icon-play" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.2 2.6a.6.6 0 0 1 .9-.5l8.2 5.4a.6.6 0 0 1 0 1L5.1 13.9a.6.6 0 0 1-.9-.5V2.6z"/></svg><svg class="amapola-icon icon-pause" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.5" y="2.5" width="3.2" height="11" rx="0.8"/><rect x="9.3" y="2.5" width="3.2" height="11" rx="0.8"/></svg></button>
+      </span>
+      <span class="title-composer">Juan Luis Guerra</span>
+    </h1>
+
+    <img
+      class="campus-icon"
+      src="https://ik.imagekit.io/BiblioDigitalEmpa/Iconos/Generales/Campus_EMPA.png?updatedAt=1793014819517"
+      alt="Campus EMPA"
+    >
+  </header>
+
+  <section id="ref-player-wrap" class="ref-player-wrap" aria-label="Audio de referencia" hidden>
+    <div class="ref-player-label">
+      Referencia: <strong>Amapola</strong> <span>— Juan Luis Guerra</span>
+    </div>
+    <audio
+      id="ref-audio"
+      controls
+      preload="none"
+      src="https://cdn.jsdelivr.net/gh/campus-virtual-empa/mapa-empa/Amapola.mp3"
+    ></audio>
+    <button id="btn-ref-close" class="ref-close" type="button" aria-label="Cerrar reproductor de referencia">&times;</button>
+  </section>
+
+  <main class="grid" id="mural"></main>
+  <p id="sin-resultados" class="empty-msg" hidden>No se encontraron estudiantes con ese nombre.</p>
+
+  <footer class="page-footer">
+    <p class="site-credit">Mariana Bresolin<span class="site-credit-sep" aria-hidden="true">|</span>Diseño y Desarrollo Pedagógico</p>
+    <div class="art-credit">
+      <a
+        class="art-credit-link"
+        href="https://campus-virtual-empa.github.io/Jialing/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >Chen Jialing</a>
+      <span class="art-credit-sep" aria-hidden="true">&middot;</span>
+      <button
+        id="btn-ver-pintura"
+        class="art-credit-link"
+        type="button"
+      >Pintura</button>
+    </div>
+  </footer>
+
+  <!-- Visor de la pintura completa (usa el mismo Flores.jpeg ya en caché) -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Pintura completa de Chen Jialing" hidden>
+    <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Cerrar pintura">&times;</button>
+    <img id="lightbox-img" class="lightbox-img" alt="Pintura completa de Chen Jialing" decoding="async">
+    <p class="lightbox-caption">Chen Jialing · Pintura</p>
+  </div>
+
+  <script>
+    const entregas = [
+      { nombre: "Agustina Garciarena", media: "Agustina-Garciarena.mp4", partitura: "Agustina-Garciarena.pdf" },
+      { nombre: "Alejandro Frieiro", media: "Alejandro-Frieiro.mp3", partitura: "Alejandro-Frieiro.jpeg" },
+      { nombre: "Celeste Madroñal", media: "Celeste-Madroñal.mp3", partitura: null },
+      { nombre: "Cristian García Zárate", media: "Cristian-García-Zárate.mp3", partitura: "Cristian-García-Zárate.jpeg" },
+      { nombre: "Daniel Ferreira", media: "Daniel-Ferreira.mp3", partitura: "Daniel-Ferreira.pdf" },
+      { nombre: "David Abanto", media: "David-Abanto.mp3", partitura: "David-Abanto.pdf" },
+      { nombre: "David Yapur", media: "David-Yapur.mp3", partitura: "David-Yapur.jpeg" },
+      { nombre: "Edgard Bascuñan", media: "Edgard-Bascuñan.mp3", partitura: "Edgard-Bascuñan.pdf" },
+      { nombre: "Fermín Larcade", media: "Fermín-Larcade.mp3", partitura: "Fermín-Larcade.pdf" },
+      { nombre: "Florencia Espínola", media: "Florencia-Espínola.m4a", partitura: "Florencia-Espínola.pdf" },
+      { nombre: "Iñaki Segovia", media: "Iñaki-Segovia.mp4", partitura: "Iñaki-Segovia.pdf" },
+      { nombre: "Jeremías Couso", media: "Jeremías-Couso.m4a", partitura: "Jeremías-Couso.jpg" },
+      { nombre: "Jorge Leguizamón", media: "Jorge-Leguizamón.mp3", partitura: "Jorge-Leguizamón.pdf" },
+      { nombre: "Lara Cerviño", media: "Lara-Cerviño.mp3", partitura: null },
+      { nombre: "Laura Pastorino", media: "Laura-Pastorino.m4a", partitura: "Laura-Pastorino.pdf" },
+      { nombre: "Manuel Ferraudi", media: "Manuel-Ferraudi.mp3", partitura: "Manuel-Ferraudi.jpeg" },
+      { nombre: "María Espina", media: "María-Espina.mp3", partitura: "María-Espina.pdf" },
+      { nombre: "Martín Kelly", media: "Martín-Kelly.mp4", partitura: "Martín-Kelly.jpeg" },
+      { nombre: "Martín Palomo", media: "Martín-Palomo.mp3", partitura: "Martín-Palomo.pdf" },
+      { nombre: "Mateo Spinelli", media: "Mateo-Spinelli.mp3", partitura: "Mateo-Spinelli.pdf" },
+      { nombre: "Matías Céspedes", media: "Matías-Céspedes.mp3", partitura: "Matías-Céspedes.pdf" },
+      { nombre: "Matías Donati", media: "Matías-Donati.mp3", partitura: "Matías-Donati.pdf" },
+      { nombre: "Matías Miranda", media: "Matías-Miranda.m4a", partitura: "Matías-Miranda.pdf" },
+      { nombre: "Milagros Silva", media: "Milagros-Silva.mp3", partitura: null },
+      { nombre: "Milagros Vallejos", media: "Milagros-Vallejos.mp3", partitura: "Milagros-Vallejos.pdf" },
+      { nombre: "Natalia Prieto Cepeda", media: "Natalia-Prieto-Cepeda.mp3", partitura: "Natalia-Prieto-Cepeda.pdf" },
+      { nombre: "Nazareno Riffo", media: "Nazareno-Riffo.mp3", partitura: "Nazareno-Riffo.pdf" },
+      { nombre: "Nehuén Ríos", media: "Nehuén-Ríos.mp3", partitura: null },
+      { nombre: "Nicole Reibel", media: "Nicole-Reibel.mp4", partitura: "Nicole-Reibel.jpg" },
+      { nombre: "Oskar Cuadra Castillo", media: "Oskar-Cuadra-Castillo.mp3", partitura: "Oskar-Cuadra-Castillo.pdf" },
+      { nombre: "Pablo Suárez", media: "Pablo-Suárez.m4a", partitura: "Pablo-Suárez.pdf" },
+      { nombre: "Paula Fernández", media: "Paula-Fernández.m4a", partitura: "Paula-Fernández.pdf" },
+      { nombre: "Sandra Der Bedrosian", media: "Sandra-Der-Bedrosian.m4a", partitura: "Sandra-Der-Bedrosian.pdf" },
+      { nombre: "Santiago Fernando Gozalvez", media: "Santiago-Fernando-Gozalvez.mp3", partitura: "Santiago-Fernando-Gozalvez.jpg" },
+      { nombre: "Theo Szadurski", media: "Theo-Szadurski.mp3", partitura: "Theo-Szadurski.pdf" },
+      { nombre: "Tobías Fabry", media: "Tobías-Fabry.m4a", partitura: null },
+      { nombre: "Valentina Kantor", media: "Valentina-Kantor.mp3", partitura: null },
+      { nombre: "Vanina Balbuena", media: "Vanina-Balbuena.m4a", partitura: "Vanina-Balbuena.pdf" },
+      { nombre: "Vera Minoti", media: "Vera-Minoti.m4a", partitura: "Vera-Minoti.pdf" }
+    ];
+
+    /* Archivo de la pintura completa en alta calidad para el visor lightbox */
+    const pinturaCompletaSrc = "Flores.jpeg";
+
+    const mural = document.getElementById("mural");
+    const buscador = document.getElementById("buscador");
+    const btnLimpiar = document.getElementById("limpiar-busqueda");
+    const sinResultados = document.getElementById("sin-resultados");
+
+    const normalizar = (txt) =>
+      txt.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
+    const mqMovil = window.matchMedia("(max-width: 767px), (hover: none) and (pointer: coarse)");
+    const esModoMovil = () => mqMovil.matches;
+
+    function cargarIframe(frame) {
+      if (frame.getAttribute("src") || !frame.dataset.src) return;
+      frame.src = frame.dataset.src;
+    }
+
+    function descargarIframe(frame) {
+      if (!frame.getAttribute("src")) return;
+      frame.removeAttribute("src");
+      frame.parentElement.classList.remove("cargado");
+    }
+
+    // Construcción de tarjetas
+    const cards = [];
+    entregas.forEach((item) => {
+      const card = document.createElement("article");
+      const tienePartitura = Boolean(item.partitura);
+      const esPdf = tienePartitura && item.partitura.toLowerCase().endsWith(".pdf");
+
+      card.className = "card" + (esPdf ? " has-pdf" : "");
+      card.dataset.nombreNorm = normalizar(item.nombre);
+
+      const mediaUrl = encodeURI(item.media);
+      const partituraUrl = tienePartitura ? encodeURI(item.partitura) : "";
+
+      const linkHtml = tienePartitura
+        ? `<a class="open-link" href="${partituraUrl}" target="_blank" rel="noopener noreferrer">Abrir &#8599;</a>`
+        : "";
+
+      let viewerHtml = "";
+      if (esPdf) {
+        viewerHtml = `
+          <div class="pdf-mobile-panel">
+            <a class="btn-pdf-open" href="${partituraUrl}" target="_blank" rel="noopener noreferrer">Abrir partitura PDF &#8599;</a>
+            <button class="btn-pdf-preview" type="button">Vista previa aquí</button>
+          </div>
+          <div class="viewer-box pdf-box">
+            <div class="pdf-placeholder">Cargando partitura…</div>
+            <iframe data-src="${partituraUrl}#toolbar=0&navpanes=0" title="Partitura de ${item.nombre}"></iframe>
+          </div>
+        `;
+      } else if (tienePartitura) {
+        viewerHtml = `
+          <div class="viewer-box img-box">
+            <img src="${partituraUrl}" alt="Partitura de ${item.nombre}" loading="lazy" decoding="async">
+          </div>
+        `;
+      }
+
+      card.innerHTML = `
+        <div class="card-header">
+          <span class="card-title" title="${item.nombre}">${item.nombre}</span>
+          ${linkHtml}
+        </div>
+        <div class="media-box${tienePartitura ? "" : " solo"}">
+          <audio controls preload="none" src="${mediaUrl}"></audio>
+        </div>
+        ${viewerHtml}
+      `;
+
+      if (esPdf) {
+        const btnPrev = card.querySelector(".btn-pdf-preview");
+        const frame = card.querySelector("iframe");
+
+        frame.addEventListener("load", () => {
+          if (frame.getAttribute("src")) {
+            frame.parentElement.classList.add("cargado");
+          }
+        });
+
+        btnPrev.addEventListener("click", () => {
+          const abierta = card.classList.toggle("preview-abierta");
+          if (abierta) {
+            btnPrev.textContent = "Cerrar vista previa";
+            cargarIframe(frame);
+          } else {
+            btnPrev.textContent = "Vista previa aquí";
+            descargarIframe(frame);
+          }
+        });
+      }
+
+      mural.appendChild(card);
+      cards.push(card);
+    });
+
+    // Carga diferida (250 px, retardo 140 ms) y descarga de PDFs muy lejanos (> 1200 px) en escritorio
+    const timers = new WeakMap();
+
+    const observerCargar = new IntersectionObserver((entries) => {
+      if (esModoMovil()) return;
+      entries.forEach((entry) => {
+        const box = entry.target;
+        const frame = box.querySelector("iframe[data-src]");
+        if (!frame) return;
+        if (entry.isIntersecting) {
+          if (frame.getAttribute("src") || timers.has(box)) return;
+          const id = setTimeout(() => {
+            timers.delete(box);
+            const card = box.closest(".card");
+            if (!esModoMovil() && card && !card.hidden) {
+              cargarIframe(frame);
+            }
+          }, 140);
+          timers.set(box, id);
+        } else if (timers.has(box)) {
+          clearTimeout(timers.get(box));
+          timers.delete(box);
+        }
+      });
+    }, { rootMargin: "250px 0px" });
+
+    const observerDescargar = new IntersectionObserver((entries) => {
+      if (esModoMovil()) return;
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) return;
+        const box = entry.target;
+        const frame = box.querySelector("iframe[data-src]");
+        if (!frame) return;
+        if (timers.has(box)) {
+          clearTimeout(timers.get(box));
+          timers.delete(box);
+        }
+        descargarIframe(frame);
+      });
+    }, { rootMargin: "1200px 0px" });
+
+    // Alternancia automática PC <-> Celular
+    function aplicarModo() {
+      const movil = esModoMovil();
+      document.body.classList.toggle("modo-movil", movil);
+
+      document.querySelectorAll(".pdf-box").forEach((box) => {
+        const frame = box.querySelector("iframe[data-src]");
+        const card = box.closest(".card");
+        if (!frame || !card) return;
+        if (movil) {
+          if (timers.has(box)) {
+            clearTimeout(timers.get(box));
+            timers.delete(box);
+          }
+          observerCargar.unobserve(box);
+          observerDescargar.unobserve(box);
+          if (!card.classList.contains("preview-abierta")) {
+            descargarIframe(frame);
+          }
+        } else {
+          card.classList.remove("preview-abierta");
+          const btnPrev = card.querySelector(".btn-pdf-preview");
+          if (btnPrev) btnPrev.textContent = "Vista previa aquí";
+          observerCargar.observe(box);
+          observerDescargar.observe(box);
+        }
+      });
+    }
+
+    aplicarModo();
+    if (mqMovil.addEventListener) {
+      mqMovil.addEventListener("change", aplicarModo);
+    } else if (mqMovil.addListener) {
+      mqMovil.addListener(aplicarModo);
+    }
+
+    // Buscador en vivo sin distinción de tildes ni ñ
+    function filtrar() {
+      const q = normalizar(buscador.value);
+      btnLimpiar.classList.toggle("visible", buscador.value.length > 0);
+      let visibles = 0;
+
+      cards.forEach((card) => {
+        const coincide = !q || card.dataset.nombreNorm.includes(q);
+        card.hidden = !coincide;
+        if (coincide) visibles++;
+      });
+
+      sinResultados.hidden = visibles > 0;
+    }
+
+    buscador.addEventListener("input", filtrar);
+    buscador.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") buscador.blur();
+    });
+    btnLimpiar.addEventListener("click", () => {
+      buscador.value = "";
+      filtrar();
+      buscador.focus();
+    });
+    filtrar();
+
+    // Pausa todos los reproductores excepto el indicado
+    function pausarOtros(actual) {
+      document.querySelectorAll("audio").forEach((m) => {
+        if (m !== actual) m.pause();
+      });
+    }
+
+    // Reproductor desplegable de referencia (Amapola — Juan Luis Guerra)
+    const btnAmapola = document.getElementById("btn-amapola");
+    const refWrap = document.getElementById("ref-player-wrap");
+    const refAudio = document.getElementById("ref-audio");
+    const btnRefClose = document.getElementById("btn-ref-close");
+
+    btnAmapola.addEventListener("click", () => {
+      if (refWrap.hidden) {
+        refWrap.hidden = false;
+        btnAmapola.setAttribute("aria-expanded", "true");
+        pausarOtros(refAudio);
+        refAudio.play().catch(() => {});
+      } else if (refAudio.paused) {
+        pausarOtros(refAudio);
+        refAudio.play().catch(() => {});
+      } else {
+        refAudio.pause();
+      }
+    });
+
+    btnRefClose.addEventListener("click", () => {
+      refAudio.pause();
+      refWrap.hidden = true;
+      btnAmapola.setAttribute("aria-expanded", "false");
+    });
+
+    refAudio.addEventListener("play", () => btnAmapola.classList.add("is-playing"));
+    refAudio.addEventListener("pause", () => btnAmapola.classList.remove("is-playing"));
+    refAudio.addEventListener("ended", () => btnAmapola.classList.remove("is-playing"));
+
+    // Pausa automática entre todos los audios (referencia + 39 entregas)
+    document.addEventListener("play", (e) => {
+      if (e.target.tagName === "AUDIO") {
+        pausarOtros(e.target);
+      }
+    }, true);
+
+    // Visor lightbox de la pintura completa
+    const btnVerPintura = document.getElementById("btn-ver-pintura");
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+    const lightboxClose = document.getElementById("lightbox-close");
+
+    function abrirLightbox() {
+      if (!lightboxImg.getAttribute("src")) {
+        lightboxImg.src = pinturaCompletaSrc;
+      }
+      lightbox.hidden = false;
+      document.body.style.overflow = "hidden";
+      lightboxClose.focus();
+    }
+
+    function cerrarLightbox() {
+      lightbox.hidden = true;
+      document.body.style.overflow = "";
+      btnVerPintura.focus();
+    }
+
+    btnVerPintura.addEventListener("click", abrirLightbox);
+    lightboxClose.addEventListener("click", cerrarLightbox);
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) cerrarLightbox();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !lightbox.hidden) {
+        cerrarLightbox();
+      }
+    });
+  </script>
+
+</body>
+</html>
